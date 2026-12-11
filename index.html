@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#078930">
+    <title>የኢትዮጵያ ቀን መቁጠሪያ - Ethiopian Calendar</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-mode">
+    <!-- Top Ethiopian Flag Accent Bar -->
+    <div class="flag-bar">
+        <span class="green"></span>
+        <span class="yellow"></span>
+        <span class="red"></span>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <div class="logo-circle">📅</div>
+                <div>
+                    <h1 data-i18n="appTitle">የኢትዮጵያ ቀን መቁጠሪያ</h1>
+                    <small data-i18n="appSubtitle">ባህረ ሐሳብ እና የበዓላት መቁጠሪያ</small>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="langToggle" class="btn-outline" aria-label="Switch Language">English</button>
+                <button id="themeToggle" class="btn-icon" aria-label="Toggle Theme">🌙</button>
+                <button id="mobileMenuBtn" class="btn-icon mobile-only" aria-label="Menu">☰</button>
+            </div>
+        </div>
+
+        <nav id="mainNav" class="main-nav">
+            <button class="nav-btn active" data-target="dashboard" data-i18n="navHome">ዋና ገጽ</button>
+            <button class="nav-btn" data-target="calendar" data-i18n="navCalendar">ወርሃዊ ቀን መቁጠሪያ</button>
+            <button class="nav-btn" data-target="converter" data-i18n="navConverter">ቀን መቀየሪያ</button>
+            <button class="nav-btn" data-target="holidays" data-i18n="navHolidays">በዓላት</button>
+            <button class="nav-btn" data-target="reminders" data-i18n="navReminders">ማስታወሻዎች</button>
+            <button class="nav-btn" data-target="events" data-i18n="navEvents">ፕሮግራሞች</button>
+            <button class="nav-btn" data-target="culture" data-i18n="navCulture">ባህልና ታሪክ</button>
+            <button class="nav-btn" data-target="settings" data-i18n="navSettings">ቅንብሮች</button>
+            <button class="nav-btn" data-target="about" data-i18n="navAbout">ስለ አፑ</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- 1. DASHBOARD SECTION -->
+        <section id="dashboard" class="page-section active">
+            <div class="hero-card">
+                <div class="hero-badge" data-i18n="todayLabel">ዛሬ</div>
+                <h2 id="dashEthWeekday" class="hero-weekday">...</h2>
+                <h1 id="dashEthDate" class="hero-date">...</h1>
+                <p id="dashGregDate" class="hero-greg">...</p>
+                <div id="dashTodayHoliday" class="today-event-banner hidden"></div>
+            </div>
+
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="navigateTo('calendar')">
+                    <span>📆</span>
+                    <span data-i18n="quickCalendar">ወርሃዊ ካላንደር</span>
+                </button>
+                <button class="quick-btn" onclick="navigateTo('converter')">
+                    <span>🔄</span>
+                    <span data-i18n="quickConverter">ቀን መቀየሪያ</span>
+                </button>
+                <button class="quick-btn" onclick="navigateTo('reminders')">
+                    <span>⏰</span>
+                    <span data-i18n="quickAddReminder">ማስታወሻ መዝግብ</span>
+                </button>
+                <button class="quick-btn" onclick="navigateTo('holidays')">
+                    <span>🎉</span>
+                    <span data-i18n="quickHolidays">የዓመቱ በዓላት</span>
+                </button>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3 data-i18n="upcomingHolidaysTitle">መጪ በዓላት</h3>
+                    <div id="dashUpcomingHolidays" class="list-container"></div>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="upcomingRemindersTitle">መጪ ማስታወሻዎች እና ፕሮግራሞች</h3>
+                    <div id="dashUpcomingReminders" class="list-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MONTHLY CALENDAR VIEW -->
+        <section id="calendar" class="page-section">
+            <div class="card calendar-card">
+                <div class="calendar-controls">
+                    <div class="nav-group">
+                        <button id="prevYearBtn" class="btn-sm" title="Previous Year">«</button>
+                        <button id="prevMonthBtn" class="btn-sm" title="Previous Month">‹</button>
+                    </div>
+                    <div class="select-group">
+                        <select id="calMonthSelect" aria-label="Select Month"></select>
+                        <input type="number" id="calYearInput" min="1800" max="2500" aria-label="Select Year">
+                        <button id="todayCalBtn" class="btn-primary btn-sm" data-i18n="todayBtn">ዛሬ</button>
+                    </div>
+                    <div class="nav-group">
+                        <button id="nextMonthBtn" class="btn-sm" title="Next Month">›</button>
+                        <button id="nextYearBtn" class="btn-sm" title="Next Year">»</button>
+                    </div>
+                </div>
+
+                <div class="calendar-subinfo">
+                    <span id="calGregRange">...</span>
+                    <span id="calLeapStatus" class="badge">...</span>
+                </div>
+
+                <div id="calendarWeekdays" class="calendar-weekdays"></div>
+                <div id="calendarGrid" class="calendar-grid"></div>
+
+                <div class="calendar-legend">
+                    <span><i class="dot today-dot"></i> <span data-i18n="legendToday">ዛሬ</span></span>
+                    <span><i class="dot holiday-dot"></i> <span data-i18n="legendHoliday">በዓል</span></span>
+                    <span><i class="dot event-dot"></i> <span data-i18n="legendEvent">ማስታወሻ/ፕሮግራም</span></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DATE CONVERTER -->
+        <section id="converter" class="page-section">
+            <div class="converter-grid">
+                <!-- Ethiopian to Gregorian -->
+                <div class="card">
+                    <h3 data-i18n="ethToGregTitle">ከኢትዮጵያዊ ወደ ጎርጎርዮሳዊ (Gregorian)</h3>
+                    <form id="ethToGregForm" class="form-stack">
+                        <div class="form-group">
+                            <label data-i18n="monthLabel">ወር</label>
+                            <select id="convEthMonth" required></select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label data-i18n="dayLabel">ቀን</label>
+                                <input type="number" id="convEthDay" min="1" max="30" required>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="yearLabel">ዓመተ ምሕረት</label>
+                                <input type="number" id="convEthYear" min="1800" max="2500" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary" data-i18n="convertBtn">ቀይር</button>
+                    </form>
+                    <div id="ethToGregResult" class="result-box hidden"></div>
+                </div>
+
+                <!-- Gregorian to Ethiopian -->
+                <div class="card">
+                    <h3 data-i18n="gregToEthTitle">ከጎርጎርዮሳዊ (Gregorian) ወደ ኢትዮጵያዊ</h3>
+                    <form id="gregToEthForm" class="form-stack">
+                        <div class="form-group">
+                            <label data-i18n="monthLabel">ወር (Gregorian Month)</label>
+                            <select id="convGregMonth" required></select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label data-i18n="dayLabel">ቀን (Day)</label>
+                                <input type="number" id="convGregDay" min="1" max="31" required>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="yearLabel">ዓመት (Year)</label>
+                                <input type="number" id="convGregYear" min="1800" max="2500" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary" data-i18n="convertBtn">ቀይር</button>
+                    </form>
+                    <div id="gregToEthResult" class="result-box hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ETHIOPIAN HOLIDAYS -->
+        <section id="holidays" class="page-section">
+            <div class="card">
+                <div class="section-header">
+                    <h2 data-i18n="holidaysPageTitle">የኢትዮጵያ በዓላት እና ክብረ በዓላት</h2>
+                    <div class="holiday-year-ctrl">
+                        <label data-i18n="yearLabel">ዓ.ም.:</label>
+                        <input type="number" id="holidayYearInput" min="1900" max="2300">
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-btn active" data-filter="all" data-i18n="filterAll">ሁሉም</button>
+                    <button class="filter-btn" data-filter="public" data-i18n="filterPublic">ብሔራዊ በዓላት</button>
+                    <button class="filter-btn" data-filter="orthodox" data-i18n="filterOrthodox">የኦርቶዶክስ በዓላት</button>
+                    <button class="filter-btn" data-filter="islamic" data-i18n="filterIslamic">የእስልምና በዓላት</button>
+                </div>
+
+                <div id="holidaysList" class="holidays-grid"></div>
+            </div>
+        </section>
+
+        <!-- 5. REMINDERS -->
+        <section id="reminders" class="page-section">
+            <div class="two-col-layout">
+                <div class="card">
+                    <h3 id="reminderFormTitle" data-i18n="addReminderTitle">አዲስ ማስታወሻ መዝግብ</h3>
+                    <form id="reminderForm" class="form-stack">
+                        <input type="hidden" id="remId">
+                        <input type="hidden" id="remType" value="reminder">
+                        <div class="form-group">
+                            <label data-i18n="titleLabel">ርዕስ</label>
+                            <input type="text" id="remTitle" required maxlength="100">
+                        </div>
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label data-i18n="monthLabel">ወር</label>
+                                <select id="remMonth" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="dayLabel">ቀን</label>
+                                <input type="number" id="remDay" min="1" max="30" required>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="yearLabel">ዓ.ም.</label>
+                                <input type="number" id="remYear" min="1900" max="2300" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="categoryLabel">ምድብ</label>
+                            <select id="remCategory">
+                                <option value="Personal" data-i18n="catPersonal">የግል (Personal)</option>
+                                <option value="Education" data-i18n="catEducation">ትምህርት (Education)</option>
+                                <option value="Religious" data-i18n="catReligious">ሃይማኖታዊ (Religious)</option>
+                                <option value="Business" data-i18n="catBusiness">ስራ እና ንግድ (Business)</option>
+                                <option value="Birthday" data-i18n="catBirthday">ልደት (Birthday)</option>
+                                <option value="Other" data-i18n="catOther">ሌላ (Other)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="descLabel">ዝርዝር መግለጫ</label>
+                            <textarea id="remDesc" rows="3" maxlength="300"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary" data-i18n="saveBtn">አስቀምጥ</button>
+                            <button type="button" id="cancelEditRemBtn" class="btn-outline hidden" data-i18n="cancelBtn">ሰርዝ</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 data-i18n="savedRemindersTitle">የተመዘገቡ ማስታወሻዎች</h3>
+                    <div id="remindersList" class="list-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. EVENTS -->
+        <section id="events" class="page-section">
+            <div class="two-col-layout">
+                <div class="card">
+                    <h3 data-i18n="addEventTitle">አዲስ ፕሮግራም (Event) መዝግብ</h3>
+                    <form id="eventForm" class="form-stack">
+                        <div class="form-group">
+                            <label data-i18n="eventTitleLabel">የፕሮግራሙ ስም</label>
+                            <input type="text" id="evtTitle" required maxlength="100">
+                        </div>
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label data-i18n="monthLabel">ወር</label>
+                                <select id="evtMonth" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="dayLabel">ቀን</label>
+                                <input type="number" id="evtDay" min="1" max="30" required>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="yearLabel">ዓ.ም.</label>
+                                <input type="number" id="evtYear" min="1900" max="2300" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="locationLabel">ቦታ (Location)</label>
+                            <input type="text" id="evtLocation" maxlength="100">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="descLabel">ዝርዝር መግለጫ</label>
+                            <textarea id="evtDesc" rows="3" maxlength="300"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary" data-i18n="saveEventBtn">ፕሮግራም መዝግብ</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 data-i18n="savedEventsTitle">የተመዘገቡ ፕሮግራሞች</h3>
+                    <div id="eventsList" class="list-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. ETHIOPIAN CULTURE -->
+        <section id="culture" class="page-section">
+            <div id="cultureContent" class="culture-grid"></div>
+        </section>
+
+        <!-- 8. SETTINGS -->
+        <section id="settings" class="page-section">
+            <div class="card settings-card">
+                <h2 data-i18n="settingsTitle">ቅንብሮች (Settings)</h2>
+                
+                <div class="setting-item">
+                    <div>
+                        <strong data-i18n="setLangTitle">ቋንቋ (Language)</strong>
+                        <p data-i18n="setLangDesc">የመተግበሪያውን ቋንቋ ይምረጡ</p>
+                    </div>
+                    <select id="setLangSelect">
+                        <option value="am">አማርኛ</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <strong data-i18n="setThemeTitle">ገጽታ (Theme)</strong>
+                        <p data-i18n="setThemeDesc">የብርሃን ወይም የጨለማ ገጽታ ይምረጡ</p>
+                    </div>
+                    <select id="setThemeSelect">
+                        <option value="light" data-i18n="themeLight">ብርሃን (Light Mode)</option>
+                        <option value="dark" data-i18n="themeDark">ጨለማ (Dark Mode)</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <strong data-i18n="setWeekStartTitle">የሳምንቱ መጀመሪያ ቀን</strong>
+                        <p data-i18n="setWeekStartDesc">በካላንደሩ ላይ ሳምንቱ የሚጀምርበት ቀን</p>
+                    </div>
+                    <select id="setWeekStartSelect">
+                        <option value="0" data-i18n="sunday">እሑድ (Sunday)</option>
+                        <option value="1" data-i18n="monday">ሰኞ (Monday)</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <div>
+                        <strong data-i18n="setNotifTitle">ማሳወቂያዎች (Notifications)</strong>
+                        <p data-i18n="setNotifDesc">ለማስታወሻዎች ማንቂያ ፍቀድ</p>
+                    </div>
+                    <button id="enableNotifBtn" class="btn-outline" data-i18n="enableNotifBtn">ፍቀድ</button>
+                </div>
+
+                <div class="setting-item danger-zone">
+                    <div>
+                        <strong data-i18n="setClearTitle">መረጃዎችን አጥፋ</strong>
+                        <p data-i18n="setClearDesc">ሁሉንም የተመዘገቡ ማስታወሻዎች እና ቅንብሮች ያጠፋል</p>
+                    </div>
+                    <button id="clearDataBtn" class="btn-danger" data-i18n="clearDataBtn">ሁሉንም አጥፋ</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. ABOUT APPLICATION -->
+        <section id="about" class="page-section">
+            <div class="card about-card">
+                <h2 data-i18n="aboutTitle">ስለ የኢትዮጵያ ቀን መቁጠሪያ</h2>
+                <p data-i18n="aboutDesc">
+                    ይህ አፕሊኬሽን ለኢትዮጵያውያን ተማሪዎች፣ መምህራን፣ ቤተሰቦች እና ባለሙያዎች ታስቦ የተዘጋጀ ዘመናዊ የኢትዮጵያ ቀን መቁጠሪያ ነው። 
+                    ባለ 13 ወር የኢትዮጵያ ዘመን አቆጣጠርን፣ ትክክለኛ የቀን መቀየሪያን፣ ብሔራዊና ሃይማኖታዊ በዓላትን እንዲሁም የግል ማስታወሻዎችን ያለ ኢንተርኔት (Offline) መጠቀም ያስችላል።
+                </p>
+                <div class="about-meta">
+                    <p><strong data-i18n="versionLabel">ስሪት (Version):</strong> 1.0.0</p>
+                    <p><strong data-i18n="techLabel">ቴክኖሎጂ:</strong> HTML5, CSS3, Vanilla JS, PWA</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- DATE DETAIL MODAL -->
+    <div id="dateModal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalEthDate">...</h3>
+                <button id="closeModalBtn" class="btn-icon">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="modalGregDate" class="modal-sub"></p>
+                <div id="modalHolidays"></div>
+                <div id="modalReminders"></div>
+                <button id="modalAddRemBtn" class="btn-primary btn-full" data-i18n="addRemForDateBtn">+ በዚህ ቀን ማስታወሻ መዝግብ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts in logical dependency order -->
+    <script src="storage.js"></script>
+    <script src="calendar.js"></script>
+    <script src="holidays.js"></script>
+    <script src="reminders.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

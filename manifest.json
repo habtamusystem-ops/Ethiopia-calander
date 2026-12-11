@@ -1,0 +1,22 @@
+{
+  "name": "የኢትዮጵያ ቀን መቁጠሪያ - Ethiopian Calendar",
+  "short_name": "ኢትዮ ካላንደር",
+  "description": "Authentic 13-month Ethiopian Calendar, Date Converter, and Holidays App",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#078930",
+  "theme_color": "#078930",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
